@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block title %}Checkout — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top:32px; max-width:960px;">
+  <h1 style="font-size:1.7rem; margin-bottom:24px;">Checkout</h1>
+
+  <div class="catalog-layout" style="grid-template-columns: 1fr 340px;">
+    <form method="post" class="form-card wide" style="margin:0;">
+      {{ form.hidden_tag() }}
+      <h3 style="margin-bottom:18px;">Alamat Pengiriman</h3>
+      {{ render_field(form.shipping_name) }}
+      {{ render_field(form.shipping_phone) }}
+      {{ render_field(form.shipping_address) }}
+      <div class="field-row">
+        {{ render_field(form.shipping_city) }}
+        {{ render_field(form.shipping_postal_code) }}
+      </div>
+      <button type="submit" class="btn btn-gold btn-block">Buat Pesanan & Bayar →</button>
+    </form>
+
+    <div class="cart-summary">
+      <h3 style="margin-bottom:14px;">Ringkasan Pesanan</h3>
+      {% for item in items %}
+      <div class="summary-row"><span>{{ item.product.name }} x{{ item.quantity }}</span><span>{{ item.subtotal|rupiah }}</span></div>
+      {% endfor %}
+      <div class="summary-row"><span>Subtotal</span><span>{{ subtotal|rupiah }}</span></div>
+      <div class="summary-row"><span>Ongkos Kirim</span><span>{{ shipping_fee|rupiah }}</span></div>
+      <div class="summary-row total"><span>Total</span><span>{{ total|rupiah }}</span></div>
+      <p style="color:var(--text-faint); font-size:0.78rem; margin-top:10px;">Pembayaran diproses aman melalui Midtrans (kartu, VA, e-wallet, QRIS).</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

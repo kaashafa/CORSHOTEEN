@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ artist.name }} — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top:40px;">
+  <div class="id-card id-{{ artist.slug }}" style="max-width:100%; min-height:220px;">
+    <div class="id-top">
+      <span>{{ artist.agency|upper }} · FANDOM: {{ artist.fandom_name|upper }}</span>
+      <div class="id-chip"></div>
+    </div>
+    <div>
+      <div class="id-name" style="font-size:2.2rem;">{{ artist.name }}</div>
+      <div class="id-sub">{{ artist.tagline }}</div>
+    </div>
+  </div>
+  <p style="max-width:680px; color:var(--text-muted); margin-top:22px;">{{ artist.description }}</p>
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Official Merch</span>
+      <h2>Semua produk {{ artist.name }}</h2>
+    </div>
+    <a href="{{ url_for('main.catalog', artist=artist.slug) }}" class="see-all">Filter lengkap →</a>
+  </div>
+  <div class="product-grid">
+    {% for p in products %}
+      {% include "_product_card.html" %}
+    {% else %}
+      <div class="empty-state"><h3>Belum ada produk</h3><p>Produk untuk {{ artist.name }} akan segera hadir.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

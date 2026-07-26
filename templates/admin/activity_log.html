@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% block title %}Log Aktivitas — Admin{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.5rem; margin-bottom:22px;">Log Aktivitas Admin</h1>
+<p style="color:var(--text-muted); margin-bottom:20px; font-size:0.88rem;">Jejak audit untuk login admin dan perubahan data penting, demi keamanan panel.</p>
+
+<table class="admin-table">
+  <thead><tr><th>Waktu</th><th>Aksi</th><th>Target</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for log in logs %}
+    <tr>
+      <td class="mono">{{ log.created_at.strftime('%d %b %Y, %H:%M:%S') }}</td>
+      <td>{{ log.action }}</td>
+      <td>{{ log.target or '-' }}</td>
+      <td class="mono">{{ log.ip_address or '-' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" style="color:var(--text-muted);">Belum ada aktivitas tercatat.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if pagination.pages > 1 %}
+<div class="pagination">
+  {% for pnum in pagination.iter_pages() %}
+    {% if pnum %}<a href="{{ url_for('admin.activity_log', page=pnum) }}" class="{{ 'active' if pnum==pagination.page }}">{{ pnum }}</a>{% else %}<span>…</span>{% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

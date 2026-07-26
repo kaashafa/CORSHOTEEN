@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Pesanan Saya — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top:32px; max-width:900px;">
+  <h1 style="font-size:1.6rem; margin-bottom:24px;">Pesanan Saya</h1>
+
+  {% if orders %}
+  <table class="admin-table">
+    <thead><tr><th>No. Pesanan</th><th>Tanggal</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for order in orders %}
+      <tr>
+        <td class="mono">{{ order.order_number }}</td>
+        <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+        <td>{{ order.total_amount|rupiah }}</td>
+        <td><span class="badge badge-{{ order.status }}">{{ order.status_label }}</span></td>
+        <td><a href="{{ url_for('account.order_detail', order_number=order.order_number) }}" class="see-all">Lacak →</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if pagination.pages > 1 %}
+  <div class="pagination">
+    {% for pnum in pagination.iter_pages() %}
+      {% if pnum %}<a href="{{ url_for('account.orders', page=pnum) }}" class="{{ 'active' if pnum==pagination.page }}">{{ pnum }}</a>{% else %}<span>…</span>{% endif %}
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty-state">
+    <h3>Belum ada pesanan</h3>
+    <p>Yuk mulai belanja merch favoritmu.</p>
+    <a href="{{ url_for('main.catalog') }}" class="btn btn-gold" style="margin-top:16px;">Jelajahi Katalog</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

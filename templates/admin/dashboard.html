@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard — Admin{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.5rem; margin-bottom:22px;">Dashboard Monitoring</h1>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="label">Total Pesanan</div><div class="value">{{ total_orders }}</div></div>
+  <div class="stat-card"><div class="label">Menunggu Bayar</div><div class="value">{{ pending_orders }}</div></div>
+  <div class="stat-card"><div class="label">Sudah Dibayar</div><div class="value">{{ paid_orders }}</div></div>
+  <div class="stat-card"><div class="label">Total Pendapatan</div><div class="value">{{ revenue|rupiah }}</div></div>
+  <div class="stat-card"><div class="label">Total Produk</div><div class="value">{{ total_products }}</div></div>
+  <div class="stat-card"><div class="label">Total Pelanggan</div><div class="value">{{ total_customers }}</div></div>
+</div>
+
+<h2 style="font-size:1.1rem; margin-bottom:14px;">Pesanan Terbaru</h2>
+<table class="admin-table">
+  <thead><tr><th>No. Pesanan</th><th>Pelanggan</th><th>Total</th><th>Status</th><th>Tanggal</th><th></th></tr></thead>
+  <tbody>
+  {% for order in recent_orders %}
+    <tr>
+      <td class="mono">{{ order.order_number }}</td>
+      <td>{{ order.user.name }}</td>
+      <td>{{ order.total_amount|rupiah }}</td>
+      <td><span class="badge badge-{{ order.status }}">{{ order.status_label }}</span></td>
+      <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+      <td><a href="{{ url_for('admin.order_detail', order_id=order.id) }}" class="see-all">Detail →</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" style="color:var(--text-muted);">Belum ada pesanan.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

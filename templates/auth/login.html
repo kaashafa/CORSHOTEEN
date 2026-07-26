@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block title %}Masuk — {{ store_name }}{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h2 style="margin-bottom:6px;">Selamat Datang Kembali</h2>
+  <p style="color:var(--text-muted); margin-bottom:22px; font-size:0.9rem;">Masuk untuk melanjutkan belanja merch favoritmu.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ render_field(form.email, type="email", autocomplete="email") }}
+    {{ render_field(form.password, autocomplete="current-password") }}
+    <button type="submit" class="btn btn-gold btn-block">Masuk</button>
+  </form>
+  <p style="text-align:center; margin-top:18px; color:var(--text-muted); font-size:0.88rem;">
+    Belum punya akun? <a href="{{ url_for('auth.register') }}" style="color:var(--gold);">Daftar sekarang</a>
+  </p>
+</div>
+{% endblock %}

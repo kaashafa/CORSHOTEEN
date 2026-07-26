@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %} CORSHOTEEN {% endblock %}
+
+{% block content %}
+<section class="hero container">
+  <span class="hero-eyebrow">MEMBERSHIP-GRADE MERCH STORE</span>
+  <h1>Welcome, K-pop Lovers!</h1>
+  <p class="lead">Platform e-commerce yang menyediakan berbagai merchandise K-Pop berkualitas dari boy group Korea Selatan: CORTIS, LNGSHOT, dan SEVENTEEN. Mulai dari album, photocard, lightstick, apparel, hingga aksesori. Dirancang untuk memberikan pengalaman belanja yang mudah, aman, dan memuaskan bagi setiap penggemar K-Pop.</p>
+  <a href="{{ url_for('main.catalog') }}" class="btn btn-gold">Jelajahi Katalog →</a>
+
+  <div class="card-wallet">
+    {% for artist in artists %}
+    <a href="{{ url_for('main.artist_page', slug=artist.slug) }}" class="id-card id-{{ artist.slug }}">
+      <div class="id-top">
+        <span>{{ artist.agency|upper }}</span>
+        <div class="id-chip"></div>
+      </div>
+      <div>
+        <div class="id-name">{{ artist.name }}</div>
+        <div class="id-sub">{{ artist.tagline }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Pilih Kategori</span>
+      <h2>Belanja berdasarkan tipe item</h2>
+    </div>
+  </div>
+  <div style="display:flex; gap:14px; flex-wrap:wrap;">
+    {% for cat in categories %}
+    <a href="{{ url_for('main.catalog', category=cat.slug) }}" class="btn btn-outline">{{ cat.icon }} {{ cat.name }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Curated</span>
+      <h2>Produk Unggulan</h2>
+    </div>
+    <a href="{{ url_for('main.catalog') }}" class="see-all">Lihat semua →</a>
+  </div>
+  <div class="product-grid">
+    {% for p in featured %}
+      {% include "_product_card.html" %}
+    {% else %}
+      <p style="color:var(--text-muted);">Belum ada produk unggulan. Tambahkan lewat panel admin.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Baru Masuk</span>
+      <h2>New Arrivals</h2>
+    </div>
+    <a href="{{ url_for('main.catalog', sort='newest') }}" class="see-all">Lihat semua →</a>
+  </div>
+  <div class="product-grid">
+    {% for p in new_arrivals %}
+      {% include "_product_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

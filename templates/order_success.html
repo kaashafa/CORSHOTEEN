@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Pesanan {{ order.order_number }} — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top:40px; max-width:640px; text-align:center;">
+  <div style="font-size:3rem; margin-bottom:10px;">🎟️</div>
+  <h1 style="font-size:1.6rem;">Pesanan Dibuat!</h1>
+  <p class="mono" style="color:var(--gold); margin-bottom:6px;">{{ order.order_number }}</p>
+  <p style="color:var(--text-muted); margin-bottom:26px;">Total pembayaran <strong>{{ order.total_amount|rupiah }}</strong>. Selesaikan pembayaran untuk memproses pesananmu.</p>
+
+  <span class="badge badge-{{ order.status }}">{{ order.status_label }}</span>
+
+  <div style="margin-top:30px;">
+    {% if order.status == "pending_payment" and order.midtrans_snap_token %}
+    <button id="pay-button" class="btn btn-gold">Bayar Sekarang</button>
+    {% elif order.status == "pending_payment" %}
+    <form action="{{ url_for('checkout.retry_payment', order_number=order.order_number) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-gold">Coba Bayar Lagi</button>
+    </form>
+    {% endif %}
+    <a href="{{ url_for('account.order_detail', order_number=order.order_number) }}" class="btn btn-outline" style="margin-left:10px;">Lihat Detail Pesanan</a>
+  </div>
+</section>
+
+{% if order.midtrans_snap_token %}
+<script src="{{ 'https://app.midtrans.com/snap/snap.js' if midtrans_is_production else 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
+        data-client-key="{{ midtrans_client_key }}"></script>
+<script>
+  const payButton = document.getElementById('pay-button');
+  if (payButton) {
+    payButton.addEventListener('click', function () {
+      snap.pay("{{ order.midtrans_snap_token }}", {
+        onSuccess: function () { syncThenRedirect(); },
+        onPending: function () { syncThenRedirect(); },
+        onError: function () { alert('Pembayaran gagal. Silakan coba lagi.'); },
+        onClose: function () { /* user closed the popup without finishing payment */ }
+      });
+    });
+  }
+
+  function syncThenRedirect() {
+    const orderDetailUrl = "{{ url_for('account.order_detail', order_number=order.order_number) }}";
+    fetch("{{ url_for('checkout.sync_status', order_number=order.order_number) }}", { method: "POST" })
+      .catch(() => { /* ignore, order detail page will still show current known status */ })
+      .finally(() => { window.location.href = orderDetailUrl; });
+  }
+</script>
+{% endif %}
+{% endblock %}

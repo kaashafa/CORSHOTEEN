@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Keranjang — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top:32px; max-width:920px;">
+  <h1 style="font-size:1.7rem; margin-bottom:24px;">Keranjang Belanja</h1>
+
+  {% if items %}
+  <div class="catalog-layout" style="grid-template-columns: 1fr 320px;">
+    <div>
+      {% for item in items %}
+      <div class="cart-row">
+        <div class="cart-thumb" style="--swatch-from: {{ item.product.swatch_from }}; --swatch-to: {{ item.product.swatch_to }}; overflow:hidden; position:relative;">
+          {% if item.product.image_url %}
+            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" style="width:100%; height:100%; object-fit:cover; position:absolute; inset:0;">
+          {% else %}
+            {{ item.product.icon }}
+          {% endif %}
+        </div>
+        <div>
+          <a href="{{ url_for('main.product_detail', slug=item.product.slug) }}" style="font-weight:600;">{{ item.product.name }}</a>
+          <div style="color:var(--text-muted); font-size:0.82rem;">{{ item.product.artist.name }} · {{ item.product.price|rupiah }}</div>
+          <form action="{{ url_for('cart.update_cart') }}" method="post" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="qty-input">
+            <button type="submit" class="btn btn-outline btn-sm">Update</button>
+          </form>
+        </div>
+        <div class="mono" style="font-weight:600;">{{ item.subtotal|rupiah }}</div>
+        <form action="{{ url_for('cart.remove_from_cart') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="item_id" value="{{ item.id }}">
+          <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal</span><span>{{ total|rupiah }}</span></div>
+      <div class="summary-row"><span>Ongkos Kirim</span><span>Dihitung di checkout</span></div>
+      <div class="summary-row total"><span>Perkiraan Total</span><span>{{ total|rupiah }}</span></div>
+      <a href="{{ url_for('checkout.checkout') }}" class="btn btn-gold btn-block" style="margin-top:16px;">Checkout →</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Keranjang kamu kosong</h3>
+    <p>Yuk mulai belanja merch favoritmu.</p>
+    <a href="{{ url_for('main.catalog') }}" class="btn btn-gold" style="margin-top:16px;">Jelajahi Katalog</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

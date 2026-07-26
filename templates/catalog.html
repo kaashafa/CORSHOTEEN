@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Katalog — {{ store_name }}{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top:32px;">
+  <h1 style="font-size:1.8rem;">Katalog Produk</h1>
+  <p style="color:var(--text-muted); margin-bottom:26px;">{{ pagination.total }} produk ditemukan{% if q %} untuk "{{ q }}"{% endif %}</p>
+
+  <div class="catalog-layout">
+    <aside class="filter-panel">
+      <form method="get" action="{{ url_for('main.catalog') }}" id="filter-form">
+        <input type="hidden" name="q" value="{{ q }}">
+        <input type="hidden" name="sort" value="{{ sort }}">
+
+        <div class="filter-group">
+          <h4>Artis</h4>
+          <label class="filter-chip {{ 'active' if not artist_slug }}">
+            <input type="radio" name="artist" value="" {{ 'checked' if not artist_slug }} onchange="this.form.submit()" style="accent-color:var(--gold);"> Semua Artis
+          </label>
+          {% for a in artists %}
+          <label class="filter-chip {{ 'active' if artist_slug == a.slug }}">
+            <input type="radio" name="artist" value="{{ a.slug }}" {{ 'checked' if artist_slug == a.slug }} onchange="this.form.submit()" style="accent-color:var(--gold);"> {{ a.name }}
+          </label>
+          {% endfor %}
+        </div>
+
+        <div class="filter-group">
+          <h4>Kategori</h4>
+          <label class="filter-chip {{ 'active' if not category_slug }}">
+            <input type="radio" name="category" value="" {{ 'checked' if not category_slug }} onchange="this.form.submit()" style="accent-color:var(--gold);"> Semua Kategori
+          </label>
+          {% for c in categories %}
+          <label class="filter-chip {{ 'active' if category_slug == c.slug }}">
+            <input type="radio" name="category" value="{{ c.slug }}" {{ 'checked' if category_slug == c.slug }} onchange="this.form.submit()" style="accent-color:var(--gold);"> {{ c.icon }} {{ c.name }}
+          </label>
+          {% endfor %}
+        </div>
+
+        <div class="filter-group">
+          <h4>Rentang Harga (Rp)</h4>
+          <div class="price-range">
+            <input type="number" name="min_price" placeholder="Min" value="{{ min_price or '' }}">
+            <input type="number" name="max_price" placeholder="Max" value="{{ max_price or '' }}">
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm btn-block" style="margin-top:10px;">Terapkan</button>
+        </div>
+
+        <a href="{{ url_for('main.catalog') }}" class="see-all">Reset semua filter</a>
+      </form>
+    </aside>
+
+    <div>
+      <div class="toolbar">
+        <span>Menampilkan {{ products|length }} dari {{ pagination.total }} produk</span>
+        <form method="get" action="{{ url_for('main.catalog') }}">
+          <input type="hidden" name="q" value="{{ q }}">
+          <input type="hidden" name="artist" value="{{ artist_slug }}">
+          <input type="hidden" name="category" value="{{ category_slug }}">
+          <select name="sort" onchange="this.form.submit()">
+            <option value="newest" {{ 'selected' if sort=='newest' }}>Terbaru</option>
+            <option value="price_asc" {{ 'selected' if sort=='price_asc' }}>Harga Terendah</option>
+            <option value="price_desc" {{ 'selected' if sort=='price_desc' }}>Harga Tertinggi</option>
+            <option value="name" {{ 'selected' if sort=='name' }}>Nama A-Z</option>
+          </select>
+        </form>
+      </div>
+
+      {% if products %}
+      <div class="product-grid">
+        {% for p in products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <h3>Produk tidak ditemukan</h3>
+        <p>Coba ubah kata kunci atau filter pencarianmu.</p>
+      </div>
+      {% endif %}
+
+      {% if pagination.pages > 1 %}
+      <div class="pagination">
+        {% for pnum in pagination.iter_pages() %}
+          {% if pnum %}
+            <a href="{{ url_for('main.catalog', page=pnum, q=q, artist=artist_slug, category=category_slug, sort=sort, min_price=min_price, max_price=max_price) }}"
+               class="{{ 'active' if pnum == pagination.page }}">{{ pnum }}</a>
+          {% else %}
+            <span>…</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

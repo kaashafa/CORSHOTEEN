@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Halaman Tidak Ditemukan{% endblock %}
+{% block content %}
+<section class="container empty-state">
+  <div style="font-size:3rem;">🔍</div>
+  <h3>404 — Halaman tidak ditemukan</h3>
+  <p>Sepertinya kartu yang kamu cari tidak ada di dompet ini.</p>
+  <a href="{{ url_for('main.home') }}" class="btn btn-gold" style="margin-top:16px;">Kembali ke Beranda</a>
+</section>
+{% endblock %}

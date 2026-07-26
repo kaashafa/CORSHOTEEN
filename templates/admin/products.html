@@ -1,0 +1,46 @@
+{% extends "admin/base.html" %}
+{% block title %}Produk — Admin{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.5rem; margin-bottom:22px;">Kelola Produk</h1>
+<p style="color:var(--text-muted); margin-bottom:20px; font-size:0.88rem;">
+  Tempel URL foto produk (dari hosting gambar seperti Imgur/Cloudinary/CDN kamu sendiri) untuk mengganti tampilan emoji dengan foto asli. Kosongkan untuk kembali ke placeholder emoji.
+</p>
+
+<table class="admin-table">
+  <thead><tr><th>Produk</th><th>Foto & Info</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td style="vertical-align:top;">
+        <div data-css-vars='{"--swatch-from":"{{ p.swatch_from }}","--swatch-to":"{{ p.swatch_to }}"}'
+             style="width:60px; height:80px; border-radius:8px; overflow:hidden; position:relative; background:linear-gradient(155deg, var(--swatch-from), var(--swatch-to)); display:flex; align-items:center; justify-content:center; font-size:1.6rem;">
+          {% if p.image_url %}<img src="{{ p.image_url }}" alt="" style="width:100%; height:100%; object-fit:cover; position:absolute; inset:0;" onerror="this.style.display='none';">{% else %}{{ p.icon }}{% endif %}
+        </div>
+        <div style="margin-top:6px; font-size:0.82rem;">{{ p.name }}</div>
+        <div style="color:var(--text-muted); font-size:0.76rem;">{{ p.artist.name }}</div>
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('admin.update_stock', product_id=p.id) }}" style="display:flex; flex-direction:column; gap:10px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="url" name="image_url" value="{{ p.image_url or '' }}" placeholder="https://... (URL foto produk, opsional)"
+                 style="width:100%; background:var(--bg-elevated); border:1px solid var(--line); color:var(--text); padding:8px 10px; border-radius:6px; font-size:0.84rem;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:0.8rem; color:var(--text-muted);">Harga
+              <input type="number" name="price" value="{{ p.price }}" style="width:110px; background:var(--bg-elevated); border:1px solid var(--line); color:var(--text); padding:6px 8px; border-radius:6px; margin-left:6px;">
+            </label>
+            <label style="font-size:0.8rem; color:var(--text-muted);">Stok
+              <input type="number" name="stock" value="{{ p.stock }}" style="width:80px; background:var(--bg-elevated); border:1px solid var(--line); color:var(--text); padding:6px 8px; border-radius:6px; margin-left:6px;">
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; color:var(--text-muted);">
+              <input type="checkbox" name="is_featured" {{ 'checked' if p.is_featured }}> Unggulan
+            </label>
+            <button type="submit" class="btn btn-outline btn-sm">Simpan</button>
+          </div>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

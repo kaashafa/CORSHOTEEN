@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import render_field %}
+{% block title %}Daftar — {{ store_name }}{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h2 style="margin-bottom:6px;">Buat Akun</h2>
+  <p style="color:var(--text-muted); margin-bottom:22px; font-size:0.9rem;">Gabung dan mulai koleksi merch dari CORTIS, LNGSHOT, & SEVENTEEN.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {{ render_field(form.name, autocomplete="name") }}
+    {{ render_field(form.email, type="email", autocomplete="email") }}
+    {{ render_field(form.password, autocomplete="new-password") }}
+    {{ render_field(form.confirm_password, autocomplete="new-password") }}
+    <button type="submit" class="btn btn-gold btn-block">Daftar</button>
+  </form>
+  <p style="text-align:center; margin-top:18px; color:var(--text-muted); font-size:0.88rem;">
+    Sudah punya akun? <a href="{{ url_for('auth.login') }}" style="color:var(--gold);">Masuk di sini</a>
+  </p>
+</div>
+{% endblock %}

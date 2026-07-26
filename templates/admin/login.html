@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — {{ store_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh;">
+
+  <div class="flash-wrap" id="flash-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  {% from "_form_macros.html" import render_field %}
+  <div class="form-card" style="border-color: var(--gold);">
+    <div style="text-align:center; margin-bottom:18px;">
+      <div style="font-size:2rem;">◆</div>
+      <h2 style="margin:8px 0 4px;">Admin Panel</h2>
+      <p style="color:var(--text-muted); font-size:0.86rem;">Akses terbatas — khusus staf WEVRS SHOP.</p>
+    </div>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      {{ render_field(form.email, type="email", autocomplete="off") }}
+      {{ render_field(form.password, autocomplete="off") }}
+      <button type="submit" class="btn btn-gold btn-block">Masuk ke Panel</button>
+    </form>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
