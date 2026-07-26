@@ -3,11 +3,6 @@ import click
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load variables from .env into the environment BEFORE Config reads them.
-# Without this, `python app.py` (unlike `flask run`) will not see DATABASE_URL,
-# MIDTRANS_*, SECRET_KEY, etc. from your .env file.
-# Using an explicit path (next to this app.py file) avoids any ambiguity
-# about the current working directory when the app is started.
 _env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=_env_path)
 
@@ -41,23 +36,23 @@ def create_app(config_name=None):
     config_name = config_name or os.environ.get("FLASK_ENV", "development")
     app.config.from_object(config_map.get(config_name, config_map["default"]))
 
-    # --- Init extensions ---
+    # Init extensions
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
 
-    # --- Jinja filters ---
+    # Jinja filters
     app.jinja_env.filters["rupiah"] = format_rupiah
 
-    # --- User loader ---
+    # User loader
     from models import User
 
     @login_manager.user_loader
     def load_user(user_id):
         return db.session.get(User, int(user_id))
 
-    # --- Blueprints ---
+    # Blueprints
     from routes.main import main_bp
     from routes.auth import auth_bp
     from routes.account import account_bp
@@ -79,7 +74,7 @@ def create_app(config_name=None):
     # Midtrans notification webhook must NOT be CSRF-checked (server to server call)
     csrf.exempt(checkout_bp)
 
-    # --- Context processor: expose store info + cart count everywhere ---
+    # Context processor: expose store info + cart count everywhere
     @app.context_processor
     def inject_globals():
         from flask_login import current_user
@@ -97,7 +92,7 @@ def create_app(config_name=None):
             nav_artists=artists_nav,
         )
 
-    # --- Error handlers ---
+    # Error handlers
     @app.errorhandler(404)
     def not_found(e):
         return render_template("errors/404.html"), 404
@@ -110,7 +105,7 @@ def create_app(config_name=None):
     def server_error(e):
         return render_template("errors/500.html", message="Terjadi kesalahan pada server."), 500
 
-    # --- Security headers ---
+    # Security headers
     @app.after_request
     def set_secure_headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -118,7 +113,7 @@ def create_app(config_name=None):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         return response
 
-    # --- CLI: create/promote an admin user without touching the DB by hand ---
+    # CLI: create/promote an admin user without touching the DB by hand
     @app.cli.command("create-admin")
     @click.option("--email", prompt=True)
     @click.option("--password", prompt=True, hide_input=True, confirmation_prompt=True)
