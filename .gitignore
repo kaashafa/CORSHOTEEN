@@ -1,3 +1,20 @@
+# Environment & secrets
 .env
 
-/venv
+# Python
+__pycache__/
+*.pyc
+venv/
+*.egg-info/
+
+# Local database
+*.db
+weverse_shop_local.db
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
