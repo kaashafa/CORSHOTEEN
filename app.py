@@ -3,6 +3,7 @@ import click
 from pathlib import Path
 from dotenv import load_dotenv
 
+
 _env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=_env_path)
 
@@ -17,8 +18,7 @@ _mt_is_prod = os.environ.get("MIDTRANS_IS_PRODUCTION", "false").lower() == "true
 if _mt_server_key:
     _masked = _mt_server_key[:14] + "..." if len(_mt_server_key) > 14 else _mt_server_key
     print(f"[startup] Midtrans server key loaded: {_masked} | IS_PRODUCTION={_mt_is_prod}")
-    # Note: not all Midtrans accounts prefix sandbox keys with "SB-" — use the
-    # key exactly as shown in your dashboard, don't add/remove prefixes manually.
+
     if _mt_is_prod and _mt_server_key.startswith("SB-"):
         print("[startup] WARNING: IS_PRODUCTION=true but key starts with 'SB-' — this combination usually fails.")
 else:
@@ -71,10 +71,8 @@ def create_app(config_name=None):
     app.register_blueprint(admin_auth_bp, url_prefix="/admin")
     app.register_blueprint(admin_bp, url_prefix="/admin")
 
-    # Midtrans notification webhook must NOT be CSRF-checked (server to server call)
     csrf.exempt(checkout_bp)
 
-    # Context processor: expose store info + cart count everywhere
     @app.context_processor
     def inject_globals():
         from flask_login import current_user
