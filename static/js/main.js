@@ -1,14 +1,9 @@
-// Auto-dismiss flash messages after a few seconds
 document.addEventListener('DOMContentLoaded', () => {
-  // Apply CSS custom properties from data-css-vars="{...}" attributes.
-  // Used instead of inline `style="--x: {{ jinja }}"` so editors don't
-  // mistake Jinja template syntax for literal (invalid) CSS.
   document.querySelectorAll('[data-css-vars]').forEach((el) => {
     try {
       const vars = JSON.parse(el.dataset.cssVars);
       Object.entries(vars).forEach(([key, value]) => el.style.setProperty(key, value));
     } catch (e) {
-      // ignore malformed data-css-vars, element just keeps default styling
     }
   });
 
@@ -23,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 4000);
   }
 
-  // Quantity stepper widgets: <div class="qty-stepper" data-target="input-id">
   document.querySelectorAll('[data-qty-decrement]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const input = document.getElementById(btn.dataset.qtyDecrement);
@@ -38,7 +32,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Manual "Cek Status Pembayaran" button on order detail pages
+  // Star rating picker 
+  document.querySelectorAll('.rating-picker').forEach((picker) => {
+    const stars = picker.querySelectorAll('span');
+    const input = picker.parentElement.querySelector('input[name="rating"]');
+    stars.forEach((star, idx) => {
+      star.addEventListener('click', () => {
+        if (input) input.value = idx + 1;
+        stars.forEach((s, i) => { s.textContent = i <= idx ? '★' : '☆'; });
+      });
+    });
+  });
+
+  // Manual "Cek Status Pembayaran" 
   const syncBtn = document.getElementById('sync-status-btn');
   if (syncBtn) {
     syncBtn.addEventListener('click', () => {
